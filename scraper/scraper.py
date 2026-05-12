@@ -95,6 +95,24 @@ def run_scraper():
     return final_data
 
 
+def main():
+
+    total_products = []
+
+    for category in CATEGORIES:
+
+        products = scrape_category(category)
+
+        total_products.extend(products)
+
+    log_info(
+        f"Total products scraped: "
+        f"{len(total_products)}"
+    )
+
+    return total_products
+
+
 if __name__ == "__main__":
 
-    run_scraper()
+    main()

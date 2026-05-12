@@ -62,21 +62,52 @@ def search_products(
 
 
 @router.get("/top-discounts")
-def top_discounts(
-    limit: int = 10,
+def get_top_discounts(
+    limit: int = 5,
     db: Session = Depends(get_db)
 ):
 
     products = (
         db.query(Product)
-        .order_by(
-            Product.discount_percentage.desc()
+        .filter(
+            Product.discount_percentage.isnot(None)
         )
-        .limit(limit)
         .all()
     )
 
-    return products
+    cleaned_products = []
+
+    for product in products:
+
+        try:
+
+            discount_value = float(
+                str(product.discount_percentage)
+                .replace("%", "")
+                .replace("off", "")
+                .strip()
+            )
+
+            cleaned_products.append(
+                {
+                    "product_name": product.product_name,
+                    "brand": product.brand,
+                    "discount_percentage": discount_value,
+                    "current_price": product.current_price,
+                    "original_price": product.original_price
+                }
+            )
+
+        except:
+            continue
+
+    sorted_products = sorted(
+        cleaned_products,
+        key=lambda x: x["discount_percentage"],
+        reverse=True
+    )
+
+    return sorted_products[:limit]
 
 
 @router.get("/brand-analysis")
