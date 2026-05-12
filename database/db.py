@@ -12,10 +12,14 @@ load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-# Local machine cannot resolve Docker service name "db"
-# So replace it with localhost when running locally
+# Detect whether code runs inside Docker
+# Docker containers usually have this file
 
-if DATABASE_URL and "@db:" in DATABASE_URL:
+RUNNING_IN_DOCKER = os.path.exists("/.dockerenv")
+
+# If running locally, replace Docker hostname with localhost
+
+if not RUNNING_IN_DOCKER:
 
     DATABASE_URL = DATABASE_URL.replace(
         "@db:",
